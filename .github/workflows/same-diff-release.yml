@@ -1,0 +1,102 @@
+# Builds two Same Diff installers, one for Apple Silicon and one for Intel, and attaches
+# both to a GitHub Release.
+#
+# Release: Actions tab › Same Diff release › Run workflow › tick "Publish release".
+# The version comes from same-diff/build.sh; the release is tagged same-diff-v<version>.
+# Leave the box unticked to build test installers (under the run's Artifacts).
+# Pushing a same-diff-v<version> tag also publishes.
+
+name: Same Diff release
+
+on:
+  push:
+    tags: ['same-diff-v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish release
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build (${{ matrix.label }})
+    strategy:
+      matrix:
+        include:
+          - label: Apple Silicon
+            runner: macos-15
+          - label: Intel
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: same-diff
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v="$(grep '^VERSION=' build.sh | head -1 | cut -d'"' -f2)"
+          [[ "${GITHUB_REF_NAME}" == "same-diff-v${v}" ]] || { echo "::error::Tag ${GITHUB_REF_NAME} doesn't match build.sh VERSION ${v}"; exit 1; }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build app
+        run: PYTHON=python bash build.sh
+
+      - name: Build installer
+        run: PKG_LABEL="${{ matrix.label }}" bash make_pkg.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Same Diff (${{ matrix.label }})
+          path: |
+            same-diff/installer/Same-Diff-*.pkg
+            same-diff/installer/How to install Same Diff.txt
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/') || inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: same-diff/build.sh
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Same Diff *
+          merge-multiple: true
+          path: out
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(grep '^VERSION=' same-diff/build.sh | head -1 | cut -d'"' -f2)"
+          tag="same-diff-v${v}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Release ${tag} already exists. Bump VERSION in same-diff/build.sh first."; exit 1
+          fi
+          # GitHub turns spaces in download names into dots, so the files are hyphenated
+          # and the release page shows readable labels.
+          cp "out/How to install Same Diff.txt" "out/How-to-install-Same-Diff.txt"
+          if ! out="$(gh release create "$tag" --target "${GITHUB_SHA}" \
+            "out/Same-Diff-${v}-Apple-Silicon.pkg#Same Diff ${v} (Apple Silicon)" \
+            "out/Same-Diff-${v}-Intel.pkg#Same Diff ${v} (Intel)" \
+            "out/How-to-install-Same-Diff.txt#How to install Same Diff" \
+            --title "Same Diff ${v}" \
+            --notes "Two installers: **Apple Silicon** (M1 and later) and **Intel**. Not sure which? Apple menu › About This Mac › Chip/Processor. See \"How to install Same Diff.txt\". Changes: see same-diff/README.md." 2>&1)"; then
+            out+=$'\n'"$(ls -la out 2>&1)"
+            echo "::error title=gh release create failed::${out//$'\n'/%0A}"; exit 1
+          fi
+          echo "$out"

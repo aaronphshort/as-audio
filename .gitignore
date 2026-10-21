@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+__MACOSX/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.build-venv*/
+
+# Build outputs
+build/
+dist/
+same-diff/installer/
+*.app/
+*.pkg
+*.dmg
+*.zip
+*.spec
+
+# JUCE / Xcode / CMake
+Builds/
+JuceLibraryCode/
+cmake-build-*/
+*.xcuserstate
+xcuserdata/
+DerivedData/
+
+# Audio (test renders, references)
+*.wav
+*.aif
+*.aiff
+*.mp3
+*.flac

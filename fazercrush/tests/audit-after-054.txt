@@ -1,0 +1,45 @@
+Compressor steady RMS gain change (dB), synthetic test signals; 48 kHz, 256 samples:
+type 0 peak 0.063 amount 0.20: smooth +2.21 dB, punch +1.41 dB
+type 0 peak 0.063 amount 0.50: smooth +10.86 dB, punch +8.86 dB
+type 0 peak 0.063 amount 0.80: smooth +14.00 dB, punch +10.82 dB
+type 0 peak 0.063 amount 1.00: smooth +15.96 dB, punch +11.98 dB
+type 0 peak 0.250 amount 0.20: smooth +1.18 dB, punch +0.38 dB
+type 0 peak 0.250 amount 0.50: smooth +2.05 dB, punch +0.06 dB
+type 0 peak 0.250 amount 0.80: smooth +3.11 dB, punch -0.08 dB
+type 0 peak 0.250 amount 1.00: smooth +4.05 dB, punch +0.06 dB
+type 0 peak 0.800 amount 0.20: smooth -0.18 dB, punch -0.97 dB
+type 0 peak 0.800 amount 0.50: smooth -5.53 dB, punch -7.51 dB
+type 0 peak 0.800 amount 0.80: smooth -6.08 dB, punch -9.27 dB
+type 0 peak 0.800 amount 1.00: smooth -6.00 dB, punch -9.99 dB
+type 1 peak 0.063 amount 0.20: smooth +2.21 dB, punch +1.41 dB
+type 1 peak 0.063 amount 0.50: smooth +10.86 dB, punch +8.86 dB
+type 1 peak 0.063 amount 0.80: smooth +15.47 dB, punch +12.65 dB
+type 1 peak 0.063 amount 1.00: smooth +17.32 dB, punch +13.75 dB
+type 1 peak 0.250 amount 0.20: smooth +1.42 dB, punch +0.68 dB
+type 1 peak 0.250 amount 0.50: smooth +3.40 dB, punch +1.72 dB
+type 1 peak 0.250 amount 0.80: smooth +4.57 dB, punch +1.75 dB
+type 1 peak 0.250 amount 1.00: smooth +5.41 dB, punch +1.84 dB
+type 1 peak 0.800 amount 0.20: smooth +0.07 dB, punch -0.67 dB
+type 1 peak 0.800 amount 0.50: smooth -4.18 dB, punch -5.86 dB
+type 1 peak 0.800 amount 0.80: smooth -4.62 dB, punch -7.44 dB
+type 1 peak 0.800 amount 1.00: smooth -4.64 dB, punch -8.21 dB
+type 2 peak 0.063 amount 0.20: smooth +2.21 dB, punch +1.41 dB
+type 2 peak 0.063 amount 0.50: smooth +10.86 dB, punch +8.86 dB
+type 2 peak 0.063 amount 0.80: smooth +17.71 dB, punch +16.27 dB
+type 2 peak 0.063 amount 1.00: smooth +21.33 dB, punch +20.88 dB
+type 2 peak 0.250 amount 0.20: smooth +1.81 dB, punch +1.24 dB
+type 2 peak 0.250 amount 0.50: smooth +7.34 dB, punch +6.67 dB
+type 2 peak 0.250 amount 0.80: smooth +11.40 dB, punch +9.35 dB
+type 2 peak 0.250 amount 1.00: smooth +15.63 dB, punch +14.03 dB
+type 2 peak 0.800 amount 0.20: smooth +0.95 dB, punch +0.85 dB
+type 2 peak 0.800 amount 0.50: smooth +2.89 dB, punch +1.41 dB
+type 2 peak 0.800 amount 0.80: smooth +6.17 dB, punch +4.16 dB
+type 2 peak 0.800 amount 1.00: smooth +5.58 dB, punch +3.98 dB
+Amount zero -> epsilon gain discontinuity 0.000024 dB
+Re-enable after bypass, quiet below-threshold input: detector gain 1.000000 (expected 1)
+Re-enable after power off: detector gain 1.000000 (expected 1)
+CPU measurements are offline wall time, median of 3 passes; not DAW CPU readings:
+scene 0: 0.342697 sec / 20 sec audio, checksum 0.035921943, hot allocations 0
+scene 1: 0.406235 sec / 20 sec audio, checksum 1.799680858, hot allocations 0
+scene 2: 0.518521 sec / 20 sec audio, checksum 7.867700763, hot allocations 0
+Dry impulse: zero-sample delay; audit PASS (0 failures)

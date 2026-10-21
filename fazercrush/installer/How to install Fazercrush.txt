@@ -1,0 +1,29 @@
+How to install Fazercrush
+=========================
+
+Works on Apple Silicon and Intel Macs, macOS 11 (Big Sur) or later.
+
+Fazercrush isn't sold through Apple, so the first time you open the installer
+your Mac will say it can't check it for malicious software. That's expected.
+Here's how to open it anyway:
+
+macOS 15 Sequoia or later
+  1. Double-click Fazercrush 0.x.x.pkg. When the warning appears, click Done.
+  2. Open System Settings > Privacy & Security and scroll down to Security.
+  3. Next to "Fazercrush 0.x.x.pkg was blocked...", click Open Anyway,
+     then enter your password.
+  4. The installer opens. Click through it.
+
+macOS 14 Sonoma or earlier
+  1. Right-click (or Control-click) the .pkg and choose Open.
+  2. Click Open in the warning box.
+  3. Click through the installer.
+
+Then restart your DAW (or rescan plug-ins) and find Fazercrush under AS.AUDIO.
+You only have to do this once. The plug-ins themselves need no extra permissions.
+
+Installed to:
+  /Library/Audio/Plug-Ins/Components/Fazercrush.component   (Audio Unit)
+  /Library/Audio/Plug-Ins/VST3/Fazercrush.vst3              (VST3)
+
+To uninstall, drag those to the Trash.

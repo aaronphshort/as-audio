@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Fazercrush @VERSION@</title>
+    <organization>com.asaudio</organization>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <options customize="allow" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_localSystem="true"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="11.0"/>
+        </allowed-os-versions>
+    </volume-check>
+
+    <choices-outline>
+        <line choice="au"/>
+        <line choice="vst3"/>
+    </choices-outline>
+
+    <choice id="au" title="Audio Unit (Logic, GarageBand, Ableton, etc.)"
+            description="Installs Fazercrush.component to /Library/Audio/Plug-Ins/Components.">
+        <pkg-ref id="com.asaudio.fazercrush.au"/>
+    </choice>
+    <choice id="vst3" title="VST3 (Ableton, Reaper, Cubase, Bitwig, etc.)"
+            description="Installs Fazercrush.vst3 to /Library/Audio/Plug-Ins/VST3.">
+        <pkg-ref id="com.asaudio.fazercrush.vst3"/>
+    </choice>
+
+    <pkg-ref id="com.asaudio.fazercrush.au"   version="@VERSION@" onConclusion="none">au.pkg</pkg-ref>
+    <pkg-ref id="com.asaudio.fazercrush.vst3" version="@VERSION@" onConclusion="none">vst3.pkg</pkg-ref>
+</installer-gui-script>

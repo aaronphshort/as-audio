@@ -1,0 +1,79 @@
+Fazercrush 0.5.4 validation — 2026-10-11
+
+UI attachments: 15 sliders, 12 toggles, bidirectional and scaled rendering: PASS (0 failures)
+
+
+sr  44100 block     1 peak 0.8561
+sr  44100 block    64 peak 0.8597
+sr  44100 block   512 peak 0.8597
+sr  44100 block  2048 peak 0.8597
+sr  48000 block     1 peak 0.8553
+sr  48000 block    64 peak 0.8702
+sr  48000 block   512 peak 0.8703
+sr  48000 block  2048 peak 0.8703
+sr  96000 block     1 peak 0.7574
+sr  96000 block    64 peak 0.8711
+sr  96000 block   512 peak 0.8947
+sr  96000 block  2048 peak 0.8755
+sr 192000 block     1 peak 0.8199
+sr 192000 block    64 peak 0.8321
+sr 192000 block   512 peak 0.8841
+sr 192000 block  2048 peak 0.8771
+automation stress sr  44100 block    1: peak 12.01, non-finite 0
+automation stress sr  44100 block   32: peak 13.96, non-finite 0
+automation stress sr  44100 block  512: peak 10.42, non-finite 0
+automation stress sr  48000 block    1: peak 12.07, non-finite 0
+automation stress sr  48000 block   32: peak 6.31, non-finite 0
+automation stress sr  48000 block  512: peak 11.49, non-finite 0
+automation stress sr  96000 block    1: peak 6.90, non-finite 0
+automation stress sr  96000 block   32: peak 8.71, non-finite 0
+automation stress sr  96000 block  512: peak 7.68, non-finite 0
+automation stress sr 192000 block    1: peak 6.25, non-finite 0
+automation stress sr 192000 block   32: peak 3.98, non-finite 0
+automation stress sr 192000 block  512: peak 5.23, non-finite 0
+parameters: 29, all automatable
+reported latency: 0 samples
+Requested INIT: all 29 parameter defaults checked
+state round trip tube = 0.123
+SELFTEST PASS
+
+
+Filter endpoints: LP 20 Hz, HP 20 kHz, midpoint bypass
+3 kHz distortion harmonic: pre-filter 0.157668, post-filter 0.072520
+Disabled-filter/midpoint equivalence and no-op live routing toggles checked
+Routing/endpoint automation 44100 Hz: peak 0.99990
+Routing/endpoint automation 48000 Hz: peak 0.99990
+Routing/endpoint automation 96000 Hz: peak 0.98647
+FILTER ROUTING PASS (0 failures)
+
+
+sr 44100 channels 1 scenario 0: maximum output difference 0
+sr 44100 channels 1 scenario 1: maximum output difference 0
+sr 44100 channels 1 scenario 2: maximum output difference 0
+sr 44100 channels 2 scenario 0: maximum output difference 0
+sr 44100 channels 2 scenario 1: maximum output difference 0
+sr 44100 channels 2 scenario 2: maximum output difference 0
+sr 48000 channels 1 scenario 0: maximum output difference 0
+sr 48000 channels 1 scenario 1: maximum output difference 0
+sr 48000 channels 1 scenario 2: maximum output difference 0
+sr 48000 channels 2 scenario 0: maximum output difference 0
+sr 48000 channels 2 scenario 1: maximum output difference 0
+sr 48000 channels 2 scenario 2: maximum output difference 0
+sr 96000 channels 1 scenario 0: maximum output difference 0
+sr 96000 channels 1 scenario 1: maximum output difference 0
+sr 96000 channels 1 scenario 2: maximum output difference 0
+sr 96000 channels 2 scenario 0: maximum output difference 0
+sr 96000 channels 2 scenario 1: maximum output difference 0
+sr 96000 channels 2 scenario 2: maximum output difference 0
+sr 192000 channels 1 scenario 0: maximum output difference 0
+sr 192000 channels 1 scenario 1: maximum output difference 0
+sr 192000 channels 1 scenario 2: maximum output difference 0
+sr 192000 channels 2 scenario 0: maximum output difference 0
+sr 192000 channels 2 scenario 1: maximum output difference 0
+sr 192000 channels 2 scenario 2: maximum output difference 0
+Optimization null: worst 0, PASS (0 failures)
+
+DSP audit and ASan/UBSan passed; see DSP_AUDIT.md and raw logs.
+Actual JUCE INIT, adjustment and minimum-size endpoint renders inspected and decoded.
+ZIP CRC check passed.
+Mac DAW validation remains pending.

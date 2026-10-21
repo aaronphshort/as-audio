@@ -1,0 +1,7 @@
+Filter endpoints: LP 20 Hz, HP 20 kHz, midpoint bypass
+3 kHz distortion harmonic: pre-filter 0.157668, post-filter 0.072520
+Disabled-filter/midpoint equivalence and no-op live routing toggles checked
+Routing/endpoint automation 44100 Hz: peak 0.99990
+Routing/endpoint automation 48000 Hz: peak 0.99990
+Routing/endpoint automation 96000 Hz: peak 0.99990
+FILTER ROUTING PASS (0 failures)

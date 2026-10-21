@@ -1,0 +1,6 @@
+flask
+pywebview
+numpy
+scipy
+soundfile
+pyinstaller

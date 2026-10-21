@@ -1,0 +1,5 @@
+CPU measurements are offline wall time, median of 3 passes; not DAW CPU readings:
+scene 0: 0.326881 sec / 20 sec audio, checksum 0.035921943, hot allocations 0
+scene 1: 0.385734 sec / 20 sec audio, checksum 1.799680858, hot allocations 0
+scene 2: 0.498569 sec / 20 sec audio, checksum 7.867700763, hot allocations 0
+Dry impulse: zero-sample delay; audit PASS (0 failures)

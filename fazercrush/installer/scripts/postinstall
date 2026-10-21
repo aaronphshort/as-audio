@@ -1,0 +1,16 @@
+#!/bin/bash
+# Runs as root after each Fazercrush component installs. Never fails the install.
+
+for b in "/Library/Audio/Plug-Ins/Components/Fazercrush.component" \
+         "/Library/Audio/Plug-Ins/VST3/Fazercrush.vst3"; do
+    [ -d "$b" ] || continue
+    # Downloaded-file quarantine must not follow the plug-in into the host.
+    xattr -dr com.apple.quarantine "$b" 2>/dev/null
+    # Apple Silicon refuses unsigned code; keep any valid signature, otherwise sign ad-hoc.
+    codesign --verify --deep --strict "$b" >/dev/null 2>&1 || codesign --force --deep -s - "$b" >/dev/null 2>&1
+done
+
+# Make Logic / GarageBand / other AU hosts rescan without a restart.
+killall -9 AudioComponentRegistrar >/dev/null 2>&1
+
+exit 0

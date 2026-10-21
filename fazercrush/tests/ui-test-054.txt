@@ -1,0 +1,1 @@
+UI attachments: 15 sliders, 12 toggles, bidirectional and scaled rendering: PASS (0 failures)
