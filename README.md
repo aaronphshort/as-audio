@@ -4,7 +4,7 @@ Tools by Aaron Short for mixing and mastering work: audio plugins and small macO
 
 | Tool | What it does | Folder |
 |---|---|---|
-| **Same Diff** | Compares a reference mix against one or two masters: loudness, tone, stereo, technical checks, with an aligned A/B player. *"Did the mastering engineer really do anything?"* | [`same-diff/`](same-diff/) |
+| **Same Diff** | Compares a reference mix against one or two masters: loudness, tone, stereo, technical checks, with an aligned A/B player.| [`same-diff/`](same-diff/) |
 | **Fazercrush** | Multi-effect plugin (AU, VST3, JUCE 8): distortion, filter, compression, tempo-synced pulse, plate reverb and tape echo. | [`fazercrush/`](fazercrush/) |
 
 Each tool lives in its own folder with its own README, build scripts and version history, and builds independently of the others.
