@@ -1,4 +1,4 @@
-# AS.AUDIO Same Diff — v0.9.3
+# AS.AUDIO Same Diff — v0.9.4
 
 *Did the mastering engineer really do anything?*
 
@@ -54,6 +54,9 @@ Exports (HTML report + JSON) never overwrite an existing file.
 - `icon/`: `SameDiff.icns` (the app icon), `logo-symbol.png` (transparent logo, embedded in the header), `preview.png`
 
 ## Changelog
+- **0.9.4**
+  - Notes button now a pencil-and-paper icon instead of a document glyph
+  - Renamed the "Tag" checkbox in the Notes panel to "Timestamp"
 - **0.9.3**
   - Added a **Notes** panel (header button, slides out from the right): free-form or tagged to the player's current position, with a click on a tagged note's time badge seeking the player there. Notes aren't saved to disk — they're session-only, and are included at the top of the exported report
   - Header now reads "AS.AUDIO · Same Diff · v0.9.3" instead of just the version number
