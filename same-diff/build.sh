@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 APP="Same Diff"
-VERSION="0.9.2"
+VERSION="0.9.3"
 BUNDLE_ID="audio.as.samediff"
 PY="${PYTHON:-python3}"
 
