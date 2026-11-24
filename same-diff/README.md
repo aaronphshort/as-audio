@@ -1,4 +1,4 @@
-# AS.AUDIO Same Diff — v0.9.1
+# AS.AUDIO Same Diff — v0.9.2
 
 *Did the mastering engineer really do anything?*
 
@@ -54,8 +54,10 @@ Exports (HTML report + JSON) never overwrite an existing file.
 - `icon/`: `SameDiff.icns` (the app icon), `logo-symbol.png` (transparent logo, embedded in the header), `preview.png`
 
 ## Changelog
+- **0.9.2**
+  - Retitled the pre-report gate screen from "Have you used your ears first?" to "First Listen"
 - **0.9.1**
-  - Analysis now opens on an "Have you used your ears first?" screen with the player (expanded) instead of jumping straight to the report — findings stay hidden behind a **Show results** button until you've listened
+  - Analysis now opens on a gate screen with the player (expanded) instead of jumping straight to the report — findings stay hidden behind a **Show results** button until you've listened
   - Removed the "Did the mastering engineer really do anything?" footer line from the app
   - Fixed: the Ref waveform in the player footer could look small and blocky compared to A/B — it was caching the low-res placeholder drawn before playback audio finished loading, instead of swapping in the real one
 - **0.9.0**
