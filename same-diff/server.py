@@ -20,7 +20,7 @@ import analysis
 
 APP_NAME = "AS.AUDIO Same Diff"
 OLD_APP_NAMES = ["AS.AUDIO Master Compare"]   # settings are carried over from these
-APP_VERSION = "0.9.4"
+APP_VERSION = "1.0.0"
 PORT = 5763
 HTML = "same-diff.html"
 
@@ -479,8 +479,8 @@ if __name__ == "__main__":
             f"Same Diff {APP_VERSION}",
             f"http://127.0.0.1:{srv.server_port}",
             width=900,
-            height=520,
-            min_size=(760, 500),
+            height=480,
+            min_size=(760, 460),
             resizable=True,
             background_color="#0f0f10",
             js_api=api,
