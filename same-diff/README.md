@@ -1,4 +1,4 @@
-# AS.AUDIO Same Diff — v0.9.0
+# AS.AUDIO Same Diff — v0.9.1
 
 *Did the mastering engineer really do anything?*
 
@@ -54,6 +54,10 @@ Exports (HTML report + JSON) never overwrite an existing file.
 - `icon/`: `SameDiff.icns` (the app icon), `logo-symbol.png` (transparent logo, embedded in the header), `preview.png`
 
 ## Changelog
+- **0.9.1**
+  - Analysis now opens on an "Have you used your ears first?" screen with the player (expanded) instead of jumping straight to the report — findings stay hidden behind a **Show results** button until you've listened
+  - Removed the "Did the mastering engineer really do anything?" footer line from the app
+  - Fixed: the Ref waveform in the player footer could look small and blocky compared to A/B — it was caching the low-res placeholder drawn before playback audio finished loading, instead of swapping in the real one
 - **0.9.0**
   - Source-slot waveforms now show the loudness envelope (RMS over an 18 dB window, with the peak as a faint outline), so song sections are visible instead of a solid block
   - Minimum chart zoom: Gain against ref spans at least ±1 LU; tonal-curve and width-against-ref charts span at least ±3 dB, so tiny differences no longer look dramatic

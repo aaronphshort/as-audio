@@ -20,7 +20,7 @@ import analysis
 
 APP_NAME = "AS.AUDIO Same Diff"
 OLD_APP_NAMES = ["AS.AUDIO Master Compare"]   # settings are carried over from these
-APP_VERSION = "0.9.0"
+APP_VERSION = "0.9.1"
 PORT = 5763
 HTML = "same-diff.html"
 
