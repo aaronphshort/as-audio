@@ -1,4 +1,4 @@
-# AS.AUDIO Same Diff — v1.0.0
+# AS.AUDIO Same Diff — v0.9.5
 
 *Did the mastering engineer really do anything?*
 
@@ -54,7 +54,7 @@ Exports (HTML report + JSON) never overwrite an existing file.
 - `icon/`: `SameDiff.icns` (the app icon), `logo-symbol.png` (transparent logo, embedded in the header), `preview.png`
 
 ## Changelog
-- **1.0.0**
+- **0.9.5**
   - Added an **Add notes** button to the top right of the First Listen gate screen, alongside the header's notes button
   - Fixed: the Sources page left a block of empty space at the bottom of the window since the tagline (that it used to be reserved for) was removed; the compact window is now 480px tall instead of 520
 - **0.9.4**
