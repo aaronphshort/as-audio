@@ -5,6 +5,7 @@
 Drop a reference mix and one or two masters and get a full mastering comparison.
 
 ## Build & share (double-click)
+- **Build and Install.command** does it all in one go for a quick local test: builds the app and installer, installs to /Applications (asks for your password) and opens it. No GitHub minutes used.
 1. **Build App.command** builds `dist/Same Diff.app` for this Mac's chip, in its own virtual environment (`.build-venv-<arch>`).
 2. **Make Installer.command** wraps it into `installer/Same Diff <version>.pkg` (installs to /Applications) and writes `How to install Same Diff.txt` for friends.
 
