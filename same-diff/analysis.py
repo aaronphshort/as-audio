@@ -554,9 +554,12 @@ def run(paths, settings=None, progress=None, names=None, cache=None, should_stop
         check()
         contour = build_contour(aligned, keys, ref_sr, res)
         check()
+        corr = build_correlation(aligned, keys, ref_sr, len(contour["t"]) or None)
+        check()
         nulls = build_nulls(aligned, comp, keys, align, ref_sr, res)
-        cache["contour"], cache["nulls"] = contour, nulls
+        cache["contour"], cache["nulls"], cache["corr"] = contour, nulls, corr
     contour, nulls = cache["contour"], cache["nulls"]
+    corr = cache.get("corr") or {"t": [], "full": {}, "lows": {}, "stats": {}}
 
     if do_codec:
         for k in keys[1:]:
@@ -577,6 +580,7 @@ def run(paths, settings=None, progress=None, names=None, cache=None, should_stop
         "third_octave": THIRD_OCT,
         "alignment": align,
         "contour": contour,
+        "correlation": corr,
         "nulls": nulls,
         "codecs": {k: codecs[k] for k in keys[1:] if k in codecs},
         "settings": {"tp_ceiling": float(settings.get("tp_ceiling", -1.0)),
@@ -621,6 +625,51 @@ def build_contour(aligned, keys, sr, res):
                 "quiet_lift": r(d[tail].mean() - db_.mean()) if tail.sum() >= 3 else None,
                 "level_corr": r(np.corrcoef(ref[body], db_)[0, 1], 2) if body.sum() > 5 and db_.std() > 0 else None,
             }
+    return out
+
+
+CORR_SIG = -0.3      # a 1 s reading at or below this is "significantly" out of phase
+CORR_LOW_HZ = 150    # the "Lows" view of the phase correlation chart
+
+
+def _corr_seconds(x, sr, n, floor_db):
+    """L/R correlation for each 1 s window (sum LR / sqrt(sum LL * sum RR)); None where either side is too quiet."""
+    hop = sr
+    n = min(n, len(x) // hop)
+    if n <= 0:
+        return []
+    seg = x[:n * hop].astype(np.float64).reshape(n, hop, 2)
+    l, rr = seg[:, :, 0], seg[:, :, 1]
+    el, er, lr = (l * l).sum(1), (rr * rr).sum(1), (l * rr).sum(1)
+    floor = hop * 10 ** (floor_db / 10)           # mean-square floor, per channel
+    out = []
+    for a, b, c in zip(el, er, lr):
+        out.append(None if a < floor or b < floor else r(float(c / np.sqrt(a * b)), 3))
+    return out
+
+
+def _corr_stats(vals):
+    pts = [(i, v) for i, v in enumerate(vals) if v is not None]
+    if not pts:
+        return None
+    i, v = min(pts, key=lambda p: p[1])
+    return {"min": v, "at": i,
+            "below_zero": sum(1 for _, x in pts if x < 0),
+            "below_sig": sum(1 for _, x in pts if x <= CORR_SIG),
+            "first_below_zero": next((j for j, x in pts if x < 0), None),
+            "first_below_sig": next((j for j, x in pts if x <= CORR_SIG), None)}
+
+
+def build_correlation(aligned, keys, sr, n=None):
+    """Phase correlation over time (1 s steps, ref timeline), full range and below CORR_LOW_HZ."""
+    n = n or min(len(aligned[k]) // sr for k in keys)
+    sos = signal.butter(4, CORR_LOW_HZ, "lowpass", fs=sr, output="sos")
+    out = {"t": list(range(n)), "low_hz": CORR_LOW_HZ, "sig": CORR_SIG, "full": {}, "lows": {}, "stats": {}}
+    for k in keys:
+        x = aligned[k]
+        out["full"][k] = _corr_seconds(x, sr, n, -60)
+        out["lows"][k] = _corr_seconds(signal.sosfilt(sos, x, axis=0), sr, n, -55)
+        out["stats"][k] = {"full": _corr_stats(out["full"][k]), "lows": _corr_stats(out["lows"][k])}
     return out
 
 
@@ -790,6 +839,32 @@ def build_findings(rep):
                 add("info", "Width", f"{L[k]} {b['band']} band side/mid {b['side_mid'] - rbb['side_mid']:+.1f} dB vs ref.", k)
         if m["correlation"] < 0.3:
             add("warn", "Mono", f"{L[k]} L/R correlation is low ({m['correlation']:.2f}) — check mono compatibility.", k)
+
+    # Phase: one finding per file (and per view) the first time it happens, not one per occurrence
+    cst = rep.get("correlation", {}).get("stats", {})
+    mm = lambda i: f"{i // 60}:{i % 60:02d}"
+    for k in keys:
+        st = cst.get(k) or {}
+        rst = (cst.get("ref") or {})
+        full, lows = st.get("full"), st.get("lows")
+        if full and full["below_sig"]:
+            new_in_master = k != "ref" and not ((rst.get("full") or {}).get("below_sig"))
+            add("flag" if new_in_master else "warn", "Phase",
+                f"{L[k]} goes significantly out of phase (correlation down to {full['min']:+.2f} at {mm(full['at'])}, "
+                f"first at {mm(full['first_below_sig'])}; {full['below_sig']} s at or below {CORR_SIG:+.1f}). "
+                + ("The ref doesn't, so this came in at mastering. " if new_in_master else "")
+                + "Parts of the mix will cancel in mono.", k)
+        elif full and full["below_zero"]:
+            add("info", "Phase",
+                f"{L[k]} dips slightly below zero correlation ({full['min']:+.2f} at {mm(full['at'])}, {full['below_zero']} s in total). "
+                f"Usually wide reverbs or stereo effects; worth a mono check.", k)
+        if lows and lows["below_zero"]:
+            new_in_master = k != "ref" and not ((rst.get("lows") or {}).get("below_zero"))
+            add("flag" if new_in_master else "warn", "Phase",
+                f"{L[k]} low end (below {CORR_LOW_HZ} Hz) goes out of phase (down to {lows['min']:+.2f} at {mm(lows['at'])}, "
+                f"first at {mm(lows['first_below_zero'])}). "
+                + ("The ref doesn't, so this came in at mastering. " if new_in_master else "")
+                + "Bass will lose weight in mono.", k)
 
     # Technical
     for k in keys:

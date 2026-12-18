@@ -1,4 +1,4 @@
-# AS.AUDIO Same Diff — v0.9.5
+# AS.AUDIO Same Diff — v0.9.6
 
 *Did the mastering engineer really do anything?*
 
@@ -54,6 +54,11 @@ Exports (HTML report + JSON) never overwrite an existing file.
 - `icon/`: `SameDiff.icns` (the app icon), `logo-symbol.png` (transparent logo, embedded in the header), `preview.png`
 
 ## Changelog
+- **0.9.6**
+  - New **Phase correlation** chart on the Stereo page: L/R correlation over the song (1 s steps), with a Full / Below 150 Hz switch. Below zero is shaded as out of phase; click to jump the player there
+  - Phase findings, one per file the first time it happens: a Check (or a Flag if the ref doesn't do it) when the full mix reaches -0.3 or lower, a Note for brief dips just below zero, and a Check/Flag whenever the low end (below 150 Hz) goes below zero
+  - L/R balance chart redrawn as horizontal bars from a centre line (left-heavy goes left, right-heavy goes right), Sub at the bottom, at least 3 dB each side
+  - Stereo page reordered: Width against ref and Phase correlation on top, Width by band and L/R balance below
 - **0.9.5**
   - Added an **Add notes** button to the top right of the First Listen gate screen, alongside the header's notes button
   - Fixed: the Sources page left a block of empty space at the bottom of the window since the tagline (that it used to be reserved for) was removed; the compact window is now 480px tall instead of 520
