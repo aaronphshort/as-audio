@@ -628,7 +628,13 @@ def build_contour(aligned, keys, sr, res):
     return out
 
 
-CORR_SIG = -0.3      # a 1 s reading at or below this is "significantly" out of phase
+# Phase thresholds. A finding needs a real problem, not a momentary wobble:
+#   a 1 s reading at or below the "sig" level for at least CORR_MIN_S seconds in total,
+#   or any single second at or below CORR_HARD (clearly broken even if brief).
+CORR_SIG = {"full": -0.3, "lows": -0.2}
+CORR_HARD = -0.5
+CORR_MIN_S = 2
+CORR_NOTE = -0.1     # dips between this and the sig level get a Note, nothing stronger
 CORR_LOW_HZ = 150    # the "Lows" view of the phase correlation chart
 
 
@@ -648,28 +654,30 @@ def _corr_seconds(x, sr, n, floor_db):
     return out
 
 
-def _corr_stats(vals):
+def _corr_stats(vals, view):
     pts = [(i, v) for i, v in enumerate(vals) if v is not None]
     if not pts:
         return None
+    sig = CORR_SIG[view]
     i, v = min(pts, key=lambda p: p[1])
-    return {"min": v, "at": i,
-            "below_zero": sum(1 for _, x in pts if x < 0),
-            "below_sig": sum(1 for _, x in pts if x <= CORR_SIG),
-            "first_below_zero": next((j for j, x in pts if x < 0), None),
-            "first_below_sig": next((j for j, x in pts if x <= CORR_SIG), None)}
+    n_sig = sum(1 for _, x in pts if x <= sig)
+    level = ("issue" if n_sig >= CORR_MIN_S or v <= CORR_HARD
+             else "note" if v <= CORR_NOTE else None)
+    return {"min": v, "at": i, "level": level, "sig": sig,
+            "n_sig": n_sig, "first_sig": next((j for j, x in pts if x <= sig), None),
+            "n_note": sum(1 for _, x in pts if x <= CORR_NOTE)}
 
 
 def build_correlation(aligned, keys, sr, n=None):
     """Phase correlation over time (1 s steps, ref timeline), full range and below CORR_LOW_HZ."""
     n = n or min(len(aligned[k]) // sr for k in keys)
     sos = signal.butter(4, CORR_LOW_HZ, "lowpass", fs=sr, output="sos")
-    out = {"t": list(range(n)), "low_hz": CORR_LOW_HZ, "sig": CORR_SIG, "full": {}, "lows": {}, "stats": {}}
+    out = {"t": list(range(n)), "low_hz": CORR_LOW_HZ, "sig": CORR_SIG, "note": CORR_NOTE, "full": {}, "lows": {}, "stats": {}}
     for k in keys:
         x = aligned[k]
         out["full"][k] = _corr_seconds(x, sr, n, -60)
         out["lows"][k] = _corr_seconds(signal.sosfilt(sos, x, axis=0), sr, n, -55)
-        out["stats"][k] = {"full": _corr_stats(out["full"][k]), "lows": _corr_stats(out["lows"][k])}
+        out["stats"][k] = {"full": _corr_stats(out["full"][k], "full"), "lows": _corr_stats(out["lows"][k], "lows")}
     return out
 
 
@@ -840,31 +848,30 @@ def build_findings(rep):
         if m["correlation"] < 0.3:
             add("warn", "Mono", f"{L[k]} L/R correlation is low ({m['correlation']:.2f}) — check mono compatibility.", k)
 
-    # Phase: one finding per file (and per view) the first time it happens, not one per occurrence
+    # Phase: at most one finding per file per view, and only for a real problem (see CORR_* above)
     cst = rep.get("correlation", {}).get("stats", {})
     mm = lambda i: f"{i // 60}:{i % 60:02d}"
     for k in keys:
         st = cst.get(k) or {}
-        rst = (cst.get("ref") or {})
-        full, lows = st.get("full"), st.get("lows")
-        if full and full["below_sig"]:
-            new_in_master = k != "ref" and not ((rst.get("full") or {}).get("below_sig"))
-            add("flag" if new_in_master else "warn", "Phase",
-                f"{L[k]} goes significantly out of phase (correlation down to {full['min']:+.2f} at {mm(full['at'])}, "
-                f"first at {mm(full['first_below_sig'])}; {full['below_sig']} s at or below {CORR_SIG:+.1f}). "
-                + ("The ref doesn't, so this came in at mastering. " if new_in_master else "")
-                + "Parts of the mix will cancel in mono.", k)
-        elif full and full["below_zero"]:
-            add("info", "Phase",
-                f"{L[k]} dips slightly below zero correlation ({full['min']:+.2f} at {mm(full['at'])}, {full['below_zero']} s in total). "
-                f"Usually wide reverbs or stereo effects; worth a mono check.", k)
-        if lows and lows["below_zero"]:
-            new_in_master = k != "ref" and not ((rst.get("lows") or {}).get("below_zero"))
-            add("flag" if new_in_master else "warn", "Phase",
-                f"{L[k]} low end (below {CORR_LOW_HZ} Hz) goes out of phase (down to {lows['min']:+.2f} at {mm(lows['at'])}, "
-                f"first at {mm(lows['first_below_zero'])}). "
-                + ("The ref doesn't, so this came in at mastering. " if new_in_master else "")
-                + "Bass will lose weight in mono.", k)
+        rst = cst.get("ref") or {}
+        for view in ("full", "lows"):
+            x = st.get(view)
+            if not x or not x["level"]:
+                continue
+            what = "the mix" if view == "full" else f"the low end (below {CORR_LOW_HZ} Hz)"
+            if x["level"] == "issue":
+                new_in_master = k != "ref" and (rst.get(view) or {}).get("level") != "issue"
+                span = (f"{x['n_sig']} s at or below {x['sig']:+.1f}, first at {mm(x['first_sig'])}"
+                        if x["n_sig"] else "a brief but deep dip")
+                add("flag" if new_in_master else "warn", "Phase",
+                    f"{L[k]}: {what} goes out of phase "
+                    f"(down to {x['min']:+.2f} at {mm(x['at'])}; {span}). "
+                    + ("The ref doesn't, so this came in at mastering. " if new_in_master else "")
+                    + ("Parts of it will cancel in mono." if view == "full" else "Bass will lose weight in mono."), k)
+            else:
+                add("info", "Phase",
+                    f"{L[k]}: {what} dips slightly out of phase "
+                    f"({x['min']:+.2f} at {mm(x['at'])}). Usually wide effects; harmless unless it sounds hollow in mono.", k)
 
     # Technical
     for k in keys:
